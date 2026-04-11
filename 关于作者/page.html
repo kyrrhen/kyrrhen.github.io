@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>关于作者 | kyrrhen's sanctuary</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+        }
+
+        /* 核心：改成主页面的暗黑风格 + 透明背景（让视频透出） */
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: transparent;
+            color: #e5e5e7;
+            scroll-behavior: smooth;
+        }
+
+        /* 子页面背景视频（666.mp4，和主页面下滑后一致的淡效果） */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.9;
+            filter: brightness(0.7) contrast(1.1);
+            pointer-events: none;
+        }
+
+        /* 导航栏（和主页面完全一致） */
+        .page-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 min(48px, 5%);
+            z-index: 999;
+            /* 提升导航栏透明度 */
+            background: rgba(20, 20, 22, 0.6);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 0; /* 重置原有margin */
+        }
+
+        .logo {
+            font-size: 19px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .logo span {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            font-size: 12px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: inherit;
+            padding: 7px 14px;
+            border-radius: 999px;
+            transition: all .2s ease;
+        }
+
+        .nav a:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        /* 主容器（提升透明度，让背景更明显） */
+        .page {
+            width: min(1000px, 80% - 48px);
+            padding: 40px;
+            border-radius: 28px;
+            /* 降低不透明度，提升透明感 */
+            background: rgb(53, 53, 58,0);
+            /*backdrop-filter: blur(35px);
+            -webkit-backdrop-filter: blur(35px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);*/
+            border: 1px solid rgba(255,255,255,0.05);
+            margin: 50px 10px 10px auto; /* 给导航栏留空间 */
+
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr;
+            grid-template-rows: 1.2fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* 卡片样式（大幅提升透明度） */
+        .card {
+            position: relative;
+            border-radius: 22px;
+            padding: 28px;
+            /* 降低不透明度，增强透明感 */
+            background: rgba(37,37,39,0.3);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+        }
+
+        .card::before {
+            display: none; /* 去掉原有浅色渐变 */
+        }
+
+        .card-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 20px;
+        }
+
+        /* 原有样式适配暗黑风格 */
+        .muted {
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.7;
+        }
+
+        .section-hero {
+            grid-row: 1 / span 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hero-main {
+            margin-bottom: 20px;
+        }
+
+        /* 按钮样式适配暗黑风格（保留交互） */
+        /*.btn-primary,.btn-primary2, .btn-ghost {
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 13px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }*/
+
+        .btn-primary {
+            background: #fff;
+            color: #111;
+        }
+        .btn-primary:hover { transform: scale(1.03); transition: all 0.3s ease; }
+        
+        .btn-primary2 {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+        .btn-primary2:hover { 
+            background: rgba(255,255,255,0.13);
+            transform: scale(1.03); 
+            transition: all 0.3s ease; 
+        }
+
+        .btn-ghost {
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.8);
+            box-shadow: none;
+        }
+
+        /* 标签/技能丸样式适配暗黑 */
+        .pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .pill {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            background: rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.7);
+            box-shadow: none;
+        }
+
+        /* 照片卡片样式统一 */
+        .photo-card {
+            margin-bottom: 16px;
+        }
+
+        .photo-card h3 {
+            font-size: 15px;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .photo-card p {
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.6;
+        }
+
+        /* 模态框样式（优化透明度，去掉大黑块） */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* 降低模态框背景透明度，不再是纯黑 */
+            background: rgba(0,0,0,0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 16px;
+        }
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        /* 响应式（和主页面一致） */
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+                gap: 20px;
+            }
+
+            .section-hero {
+                grid-row: auto;
+            }
+
+            .page {
+                width: calc(100% - 24px);
+                padding: 24px;
+                margin: 80px auto 40px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page-header {
+                padding: 0 20px;
+                height: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏（和主页面一致，添加导航链接） -->
+    <header class="page-header">
+        <div class="logo"><span>KY</span> kyrrhen</div>
+        <nav class="nav">
+            <a href="../index.html">首页</a>
+            <a href="page.html" style="color:#fff; background:rgba(255,255,255,0.08)">关于作者</a>
+            <a href="../照片/work.html">照片</a>
+            <a href="../想法/想法页.html">文章</a>
+            <a href="../联系.html">联系</a>
+        </nav>
+    </header>
+
+    <!-- 背景视频（666.mp4，子页面专属） -->
+    <video id="bg-video" autoplay muted loop playsinline>
+        <source src="666.mp4" type="video/mp4">
+    </video>
+
+    <!-- 原有内容容器 -->
+    <div class="page">
+        <main class="layout">
+            <!-- 分区一：主视觉 / 概览 -->
+            <section id="hero" class="card section-hero">
+                <div class="card-inner hero-main">
+                <section id="hero" class="card section-hero">
+    <div class="card-inner hero-main">
+        <!-- 把这段内容替换掉你原来的小 span，排版会更清晰 -->
+        <div class="hero-text" style="font-size: 1.1rem; line-height: 1.8; color: #f0f0f0;">
+            <p>在高二忙碌的日常里，我总愿意为热爱留出时间。</p >
+            <p>喜欢敲前端代码，看着空白页面慢慢变成自己想要的模样；也喜欢钻研机器人，在逻辑与结构中感受创造的快乐。</p >
+            <br>
+            <p>闲暇时便沉浸在二次元的世界里，看番、打游戏、听音乐，偶尔写下一些心情碎片。</p >
+            <p>算不上偏向哪一边，更像是被技术与动漫同时吸引的双坑选手。</p >
+            <br>
+            <p style="font-weight: bold; color: #00ffcc; margin-top: 20px;">
+                技术宅改变世界。
+            </p >
+            <p style="font-size: 0.9rem; opacity: 0.8;">不必急于求成，带着热爱一步步往前走，就足够有意义。</p >
+        </div>
+    </div>
+</section>      
+                </div>
+                <img src="kyrrhen.jpg" width="100%" onclick="openModal(this.src)" style="border-radius: 16px; cursor: pointer; margin-top: 20px;">  
+            </section>
+
+            <!-- 分区二：理念 / 关于 -->
+            <section id="about" class="card section-about">
+                <div class="card-inner">
+                    <h2 class="card-title">能力</h2>
+                    <p class="card-subtitle"></p>
+                    <div class="photo-card">
+                        <h3>w</h3>
+                        <p>z</p>
+                    </div>
+                    <div class="photo-card">
+                        <img src="1.jpg" alt="照片1" width="100%" onclick="openModal(this.src)" style="border-radius: 16px; cursor: pointer; margin: 8px 0;"> 
+                        <div class="photo-info"></div>
+                    </div>
+                    <div class="pills">
+                        <span class="pill">python</span>
+                        <span class="pill">C</span>
+                        <span class="pill">sec(learning)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 分区三：作品 / 功能展示 -->
+            <section id="showcase" class="card section-showcase">
+                <div class="card-inner">
+                    <h2 class="card-title">其他</h2>
+                    <div class="section-showcase-list">
+                        <div class="photo-card">
+                            <img src="3.jpg" alt="https://github.com/kyrrhen/kyrrhen2" width="100%" onclick="openModal(this.src)" style="border-radius: 16px; cursor: pointer; margin: 8px 0;"> 
+                            <div class="photo-info"></div>
+                            <h2 class="card-title">
+                                <a href="https://github.com/kyrrhen/kyrrhen2" target="_blank" style="text-decoration: none; color: inherit;">
+                                    https://github.com/kyrrhen/kyrrhen2
+                                </a>
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 图片预览模态框（优化透明度） -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <script>
+        // 模态框功能（保留原有）
+        function openModal(src) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            modal.style.display = "flex";
+            modalImg.src = src;
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('imageModal');
+            modal.style.display = "none";
+        }
+
+        // 点击模态框外部关闭（防止事件冒泡）
+        document.getElementById('imageModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // 页面加载时自动播放背景视频
+        window.addEventListener('load', () => {
+            const bgVideo = document.getElementById('bg-video');
+            bgVideo.play().catch(err => console.log('视频自动播放:', err));
+        });
+    </script>
+</body>
+</html>

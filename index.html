@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>kyrrhen</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            /* 去掉纯黑背景，让视频透出 */
+            background: transparent;
+            color: #e5e5e7;
+            scroll-behavior: smooth;
+        }
+
+        /* 固定背景视频（核心：调整透明度让视频淡淡的显示） */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            /* 关键：默认显示淡淡的视频（0.18透明度），不是纯黑 */
+            opacity: 0.18;
+            transition: opacity 0.8s ease-out;
+            pointer-events: none;
+            /* 视频暗化处理，避免过亮 */
+            filter: brightness(0.7) contrast(1.1);
+        }
+
+        /* 导航栏 */
+        .page-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 min(48px, 5%);
+            z-index: 999;
+            /* 增强毛玻璃，让导航栏在视频上更清晰 */
+            background: rgba(20, 20, 22, 0.85);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 19px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: #fff;
+            font-weight: 500;
+        }
+        .logo span {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            font-size: 12px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+        }
+        .nav a {
+            text-decoration: none;
+            color: inherit;
+            padding: 7px 14px;
+            border-radius: 999px;
+            transition: all .2s ease;
+        }
+        .nav a:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        /* 首屏封面视频 */
+        .hero-cover {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            /* 封面层级高于背景视频 */
+            z-index: 1;
+            transition: opacity 0.8s ease-out;
+        }
+        .cover-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+        .cover-overlay {
+            position: absolute;
+            z-index: 2;
+            top: 0; left:0; right:0; bottom:0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(21,21,23,0.1));
+        }
+        .cover-text {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            color: #fff;
+        }
+        .cover-text h1 {
+            font-size: 48px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        .cover-text p {
+            font-size: 16px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* 内容区域 - 去掉纯黑背景，让视频透出 */
+        .content {
+            position: relative;
+            z-index: 10;
+            /* 去掉背景色，完全透明 */
+            background: transparent;
+            padding-top: 40px;
+            padding-bottom: 80px;
+        }
+
+        .page {
+            width: min(1200px, 100% - 48px);
+            margin: 0 auto 48px;
+            /* 增强毛玻璃，让内容在视频上更清晰 */
+            background: rgba(28,28,30,0.88);
+            backdrop-filter: blur(35px);
+            -webkit-backdrop-filter: blur(35px);
+            border-radius: 28px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 2.2fr 1.8fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* 卡片 - 增强毛玻璃 */
+        .card {
+            border-radius: 22px;
+            padding: 28px;
+            background: rgba(37,37,39,0.92);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            box-shadow: 0 8px 22px rgba(0,0,0,0.22);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+        }
+
+        .card-title { font-size: 18px; font-weight:500; margin-bottom:8px; color:#fff; }
+        .card-subtitle { font-size:13px; color:rgba(255,255,255,0.4); margin-bottom:20px; }
+
+        .section-hero {
+            grid-row: 1 / span 2;
+            background: rgba(34,34,37,0.92);
+            padding: 40px;
+            gap: 32px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hero-title { font-size:36px; line-height:1.2; margin-bottom:16px; font-weight:500; color:#fff; }
+        .hero-highlight { font-weight:600; position:relative; }
+        .hero-highlight::after {
+            content:""; position:absolute; bottom:2px; left:0; width:100%; height:6px;
+            background:rgba(255,255,255,0.08); border-radius:3px; z-index:-1;
+        }
+        .hero-desc { font-size:15px; color:rgba(255,255,255,0.6); line-height:1.8; }
+
+        .hero-actions { display:flex; gap:12px; margin-top:8px; }
+        .btn-primary, .btn-primary2 {
+            border-radius:999px; padding:10px 20px; font-size:14px;
+            border:none; cursor:pointer; transition:all 0.3s ease; font-weight:500;
+        }
+        .btn-primary { background:#fff; color:#111; }
+        .btn-primary:hover { transform:scale(1.03); background:#f0f0f0; }
+        .btn-primary2 { background:rgba(255,255,255,0.08); color:#fff; }
+        .btn-primary2:hover { background:rgba(255,255,255,0.13); }
+
+        .divider { display:flex; align-items:center; gap:12px; margin:32px 0; width:100%; }
+        .divider-line { flex:1; height:1px; background:linear-gradient(to right,transparent,rgba(255,255,255,0.08),transparent); }
+        .divider-text { font-size:13px; color:rgba(255,255,255,0.4); white-space:nowrap; }
+
+        .photo-card { border-radius:18px; overflow:hidden; margin-bottom:16px; background:rgba(42,42,45,0.95); }
+        .photo-card img { width:100%; display:block; transition:transform .3s ease; aspect-ratio:16/9; object-fit:cover; }
+        .photo-card:hover img { transform:scale(1.03); }
+        .photo-info { padding:12px; }
+        .photo-info h3 { font-size:15px; color:#fff; margin-bottom:6px; }
+        .photo-info p { font-size:13px; color:rgba(255,255,255,0.5); line-height:1.6; }
+
+        .pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+        .pill { padding:5px 12px; border-radius:999px; font-size:12px; background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.7); }
+
+        video { width:100%; border-radius:18px; background:rgba(0,0,0,0.8); aspect-ratio:16/9; object-fit:cover; }
+
+        .contact-meta { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; align-items:center; }
+        .contact-meta span { padding:6px 12px; border-radius:999px; background:rgba(255,255,255,0.05); font-size:12px; color:rgba(255,255,255,0.6); }
+
+        /* 响应式 */
+        @media (max-width:900px) {
+            .layout { grid-template-columns:1fr; gap:20px; }
+            .section-hero { grid-row:auto; padding:32px; }
+            .cover-text h1 { font-size:36px; }
+        }
+        @media (max-width:600px) {
+            .page-header { padding:0 20px; height:56px; }
+            .cover-text h1 { font-size:28px; }
+            .hero-actions { flex-direction:column; }
+            .btn-primary,.btn-primary2 { width:100%; }
+            .page { width:calc(100% - 24px); padding:24px; }
+        }
+
+        /* 渐入动画 */
+        .card { opacity:0; animation:fadeIn 0.5s ease forwards; }
+        .section-hero { animation-delay:0.1s; }
+        .card:nth-child(2) { animation-delay:0.2s; }
+        .card:nth-child(3) { animation-delay:0.3s; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    </style>
+</head>
+
+<body>
+
+<!-- 导航 -->
+<header class="page-header">
+    <div class="logo"><span>KY</span> kyrrhen</div>
+    <nav class="nav">
+        <a href="关于作者/page.html">关于作者</a>
+        <a href="照片/work.html">照片</a>
+        <a href="想法/想法页.html">文章</a>
+        <a href="联系.html">联系</a>
+    </nav>
+</header>
+
+<!-- 固定背景视频（全程淡淡的显示，不是纯黑） -->
+<video id="bg-video" autoplay muted loop playsinline>
+    <source src="555.mp4" type="video/mp4">
+</video>
+
+<!-- 首屏封面视频 -->
+<section class="hero-cover" id="heroCover">
+    <video class="cover-video" autoplay muted loop playsinline>
+        <source src="555.mp4" type="video/mp4">
+    </video>
+    <div class="cover-overlay"></div>
+    <div class="cover-text">
+        <h1>kyrrhen's sanctuary</h1>
+        <p>欢迎来到我的小世界 ✨</p>
+    </div>
+</section>
+
+<!-- 下滑后显示的内容 -->
+<div class="content">
+    <div class="page">
+        <main class="layout">
+            <section class="card section-hero">
+                <div class="hero-content">
+                    <h1 class="hero-title">welcome<br><span class="hero-highlight">kyrrhen's sanctuary</span></h1>
+                    <p class="hero-desc">
+                        你好呀，欢迎来到 kyrrhen's sanctuary ✨
+                        <section id="about-site" class="card">
+  <div class="card-inner">
+    <h2 class="card-title">关于本站</h2>
+    <div class="site-content" style="font-size: 1.15rem; line-height: 1.9; color: #f2f2f2; margin-top: 18px;">
+      <p>欢迎来到这个由代码与热爱构筑的小小天地✨</p >
+      <p>本站是一款纯前端搭建的非商业个人分享站点，以简约治愈的视觉风格为设计核心，用规整流畅的代码，打造舒适清爽的浏览体验。</p >
+      <br>
+      <p>这里兴趣记录为核心，收录前端学习历程、项目实践成果，也会分享日常喜爱的内容与随笔文字。</p >
+
+      <br>
+      <p>愿每一位到访的朋友，在忙碌之余，寻得一份属于自己的轻松与共鸣。</p >
+    </div>
+  </div>
+</section>
+                    </p>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn-primary" onclick="location.href='照片/work.html'">有趣的照片</button>
+                    <button class="btn-primary2" onclick="location.href='想法/想法页.html'">无聊的想法</button>
+                </div>
+                <div class="divider">
+                    <div class="divider-line"></div>
+                    <span class="divider-text">。。。。。</span>
+                    <div class="divider-line"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">最新</h2>
+                <p class="card-subtitle">useful-less.</p>
+                <div class="photo-card">
+                    <img src="00.jpg" alt="Space X">
+                    <div class="photo-info">
+                        <h3>Space X</h3>
+                        <p>天地为炉，火箭为针，一针刺破苍穹。</p>
+                    </div>
+                </div>
+                <div class="pills">
+                    <span class="pill">reusability</span>
+                    <span class="pill">mars</span>
+                    <span class="pill">innovation</span>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">音视频推荐</h2>
+                <video controls loop preload="metadata">
+                    <source src="lls.mp4" type="video/mp4">
+                </video>
+                <p class="card-subtitle" style="margin-top:16px">她是安静又温柔的女生，眼神干净柔和，话不多，却总带着浅浅笑意。</p>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">未完待续...</h2>
+                <p class="card-subtitle">作业要写不完了aaa，快开学了</p>
+                <div class="contact-meta">
+                    <span>your@mail.com</span>
+                    <span>Dribbble / Behance</span>
+                    <span>深色模式扩展</span>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script>
+    // 核心交互逻辑
+    const heroCover = document.getElementById('heroCover');
+    const bgVideo = document.getElementById('bg-video');
+    let lastScroll = 0;
+
+    // 页面加载时背景视频就开始播放
+    window.addEventListener('load', () => {
+        bgVideo.play().catch(err => console.log('视频自动播放:', err));
+    });
+
+    // 滚动监听
+    window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+        const coverHeight = heroCover.offsetHeight;
+
+        // 向下滑动 → 封面淡出（保留淡淡的背景视频）
+        if (scrollY > 80) {
+            heroCover.style.opacity = '0';
+            heroCover.style.pointerEvents = 'none'; // 防止点击穿透
+            // 背景视频保持淡淡的透明度（0.18），不是纯黑
+            bgVideo.style.opacity = '0.18';
+        } 
+        // 回到顶部 → 封面淡入
+        else {
+            heroCover.style.opacity = '1';
+            heroCover.style.pointerEvents = 'auto';
+            // 背景视频透明度降低，突出封面
+            bgVideo.style.opacity = '0.05';
+        }
+
+        lastScroll = scrollY;
+    });
+</script>
+
+</body>
+</html>
