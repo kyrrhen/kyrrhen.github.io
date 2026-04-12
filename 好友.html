@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我的好友介绍 | kyrrhen's sanctuary</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: transparent;
+            color: #e5e5e7;
+            scroll-behavior: smooth;
+        }
+
+        /* 背景视频 */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.18;
+            transition: opacity 0.8s ease-out;
+            pointer-events: none;
+            filter: brightness(0.7) contrast(1.1);
+        }
+
+        /* 导航栏 */
+        .page-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 min(48px, 5%);
+            z-index: 999;
+            background: rgba(20, 20, 22, 0.85);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 19px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: #fff;
+            font-weight: 500;
+        }
+        .logo span {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            font-size: 12px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+        }
+        .nav a {
+            text-decoration: none;
+            color: inherit;
+            padding: 7px 14px;
+            border-radius: 999px;
+            transition: all .2s ease;
+        }
+        .nav a:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        /* 内容容器 */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-top: 100px;
+            padding-bottom: 80px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 32px;
+            color: #fff;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        /* 介绍文本 */
+        .intro {
+            background: rgba(28,28,30,0.88);
+            backdrop-filter: blur(35px);
+            -webkit-backdrop-filter: blur(35px);
+            padding: 24px;
+            border-radius: 22px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.22);
+            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 30px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: rgba(255,255,255,0.8);
+            text-align: center;
+        }
+
+        /* 好友卡片 */
+        .friend-box {
+            display: flex;
+            gap: 10vw;
+            width:50vw;
+            flex-wrap: nowrap;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 280px;
+            background: rgba(37,37,39,0.92);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 30px 24px;
+            border-radius: 22px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.22);
+            border: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+        }
+
+        /* 好友头像 */
+        .friend-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 3px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .card h3 {
+            margin-bottom: 12px;
+            color: #fff;
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        /* 按钮 */
+        .card a {
+            display: inline-block;
+            padding: 10px 22px;
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .card a:hover {
+            background: rgba(255,255,255,0.13);
+            transform: scale(1.03);
+        }
+
+        /* 响应式 */
+        @media (max-width:600px) {
+            .page-header {
+                padding: 0 20px;
+                height: 56px;
+            }
+            .container {
+                padding: 80px 20px 60px;
+                max-width: 100%;
+            }
+            .friend-box {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .title {
+                font-size: 26px;
+            }
+        }
+
+        /* 渐入动画 */
+        .intro, .card {
+            opacity:0;
+            animation:fadeIn 0.5s ease forwards;
+        }
+        .intro { animation-delay:0.1s; }
+        .card:nth-child(1) { animation-delay:0.2s; }
+        .card:nth-child(2) { animation-delay:0.3s; }
+        @keyframes fadeIn { 
+            from { opacity:0; transform:translateY(10px); } 
+            to { opacity:1; transform:translateY(0); } 
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 导航栏 -->
+    <header class="page-header">
+        <div class="logo"><span>KY</span> kyrrhen</div>
+        <nav class="nav">
+            <a href="index.html">返回主页</a>
+            <a href="关于作者/page.html">关于作者</a>
+            <a href="照片/work.html">照片</a>
+            <a href="想法/想法页.html">文章</a>
+            <a href="好友.html">好友</a>
+        </nav>
+    </header>
+
+    <!-- 背景视频 已改为 777.MP4 -->
+    <video id="bg-video" autoplay muted loop playsinline>
+        <source src="777.MP4" type="video/mp4">
+    </video>
+
+    <!-- 内容 -->
+    <div class="container">
+        <h2 class="title">我的好友</h2>
+
+        <div class="friend-box">
+            <!-- 好友 A 照片：A.jpg -->
+            <div class="card">
+                <img src="A.jpg" class="friend-img">
+                <h3>xielong</h3>
+                <p>Minecraft 服务器独立运营者与开发者</p>
+                <p>拥有三年服务器独立运营与维护经验</p>
+                <a href="https://www.xielongwoner.top/" target="_blank">TA的个人主页</a>
+            </div>
+
+            <!-- 好友 B 照片：B.jpg -->
+            <div class="card">
+                <img src="B.jpg" class="friend-img">
+                <h3>yzarkyn</h3>
+                <p>幽默有趣，做事靠谱，和TA在一起总是充满快乐，让人觉得特别安心。</p>
+                <a href="https:yzarkyn.top" target="_blank">TA的个人主页</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
